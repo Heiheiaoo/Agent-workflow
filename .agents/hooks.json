@@ -1,0 +1,25 @@
+{
+  "command-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|exec_command|shell_command|shell|bash|call_mcp_tool|mcp_.*|write_file|edit_file|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/command-guard.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "session-baseline": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node hooks/session-baseline.js",
+        "timeout": 5
+      }
+    ]
+  }
+}
