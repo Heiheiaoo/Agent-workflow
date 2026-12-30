@@ -50,6 +50,8 @@ const cases = [
   ['CLI mysql DELETE force_ask', () => agy('run_command', { CommandLine: 'mysql -u root -e "DELETE FROM users WHERE id = 1;"' }).decision, 'force_ask'],
   ['CLI psql redirect force_ask', () => agy('run_command', { CommandLine: 'psql -d app < migration.sql' }).decision, 'force_ask'],
   ['MCP execute_sql_query SELECT allowed', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'execute_sql_query', Arguments: { queryText: 'SELECT id FROM orders LIMIT 10' } }).decision, 'allow'],
+  ['MCP execute_sql_query SELECT column named update_time allowed', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'execute_sql_query', Arguments: { queryText: 'SELECT a.update_time FROM orders a LIMIT 10' } }).decision, 'allow'],
+  ['MCP execute_sql_query SELECT REPLACE scalar fn allowed', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'execute_sql_query', Arguments: { queryText: "SELECT REPLACE(name, 'update', 'delete') FROM orders" } }).decision, 'allow'],
   ['MCP execute_sql_query UPDATE force_ask', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'execute_sql_query', Arguments: { queryText: 'UPDATE orders SET status = 1 WHERE id = 1' } }).decision, 'force_ask'],
   ['MCP execute_cross_db_query missing queryText fail-closed', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'execute_cross_db_query', Arguments: {} }).decision, 'force_ask'],
   ['MCP import_data force_ask', () => agy('call_mcp_tool', { ServerName: 'idea', ToolName: 'import_data', Arguments: { target: { tableName: 'orders' } } }).decision, 'force_ask'],

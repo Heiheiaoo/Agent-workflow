@@ -25,6 +25,7 @@
 - **提交信息**：格式遵循 `<由 workflow-bootstrap 从 git log 填充，如 <type>(<scope>): <中文摘要>>`。摘要只写业务变更，不写“及单测”“及测试”。
 - **多 Agent 调度**：`invoke_subagent` 指宿主提供的 Subagent 调度能力。用户未指定模型时一律用 `inherit`（跟随主窗口模型）。实施子 Agent 运行期间，主 Agent 不写该工程的业务代码，也不提前宣告完成。
 - **测试与临时文件**：针对性单元测试保留，并合并到对应业务类的单个测试文件中维护，不按修复轮次或功能后缀新建碎片化测试文件。一次性脚本、临时日志和基线快照放会话 `scratch/`，不放项目工作区；一次性脚本在交付前清理。
+- **测试用例与真实菜单/UI 名称**：若项目在 `.agents/reference/` 维护了真实菜单与按钮速查表，编写业务测试用例、点检清单或交付人工自测入口前须先读取该表（弹窗等未配置权限码的静态按钮以对应源码文案复核），不凭组件名或变量名臆造；独立测试用例/点检清单统一放 `docs/testing/`，不混入 `docs/changes/`。
 
 ## 命令钩子
 
@@ -45,4 +46,4 @@
 | 编码规则 | `.agents/rules/25-coding-redlines.md` | 安全写入、单源真值、零冗余、开发自查（写代码和审代码时读） |
 | 多仓路由 | `.agents/rules/30-subproject-routing.md` | 多独立仓库协同、任务记录与契约（单仓项目可省略） |
 | 验证入口 | `.agents/skills/feature/resources/verification-matrix.md` | 各工程最小验证命令与扩大条件 |
-| 留档 | `docs/templates/`、`docs/changes/`、`docs/sql/` | 任务记录 `docs/changes/YYYY-MM-DD-<功能简述>.md`，SQL 脚本 `docs/sql/YYYY-MM-DD-<功能简述>.sql` |
+| 留档 | `docs/templates/`、`docs/changes/`、`docs/sql/`、`docs/testing/` | 任务记录 `docs/changes/YYYY-MM-DD-<功能简述>.md`，SQL 脚本 `docs/sql/YYYY-MM-DD-<功能简述>.sql`，测试用例/点检清单放 `docs/testing/`（长期工程参考基线如菜单速查表放 `.agents/reference/`） |

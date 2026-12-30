@@ -36,6 +36,15 @@ function evaluateProjectCommand(_exe, _tokens, _currentDir, _rawSegment) {
 }
 
 /**
+ * Optional project-specific shell file-write / redirection bypass checks.
+ * Called for each command segment when write signals (>, >>, Set-Content, Out-File, writeFileSync, etc.) appear.
+ * Return { decision: 'deny' | 'force_ask', reason: string } or null.
+ */
+function evaluateProjectShellWrite(_rawSegment, _currentDir) {
+  return null
+}
+
+/**
  * Optional project-specific file write/edit checks.
  * `normPath` is forward-slash normalized; `hunks` is Array<{ preBody, postBody, addedBody }>.
  * Return { decision: 'deny' | 'force_ask', reason: string } or null.
@@ -526,7 +535,10 @@ function checkSqlQueryText(sqlText, sourceLabel) {
   const readOnlyStartRe = /^(select|show|desc|describe|explain|with)\b/i
 
   for (const stmt of stmts) {
-    const stmtForWriteCheck = stmt.replace(/^show\s+create\s+(table|view|database|schema|function|procedure|trigger|event)\b/i, 'show')
+    const stmtForWriteCheck = stmt
+      .replace(/^show\s+create\s+(table|view|database|schema|function|procedure|trigger|event)\b/i, 'show')
+      .replace(/\.\s*[a-zA-Z_][a-zA-Z0-9_]*\b(?!\s*\()/g, '.col')
+      .replace(/\b(replace|truncate)\s*\(/gi, 'scalar_fn(')
     if (!readOnlyStartRe.test(stmt) || writeKeywordRe.test(stmtForWriteCheck) || dangerousClauseRe.test(stmt)) {
       const preview = raw.replace(/\s+/g, ' ').slice(0, 120)
       return {
@@ -603,6 +615,14 @@ function evaluateCommandString(cmdLine, initialDir, depth) {
   }
 
   for (const seg of segments) {
+    const hasShellWriteSignal =
+      /(?:^|[\s;|&])(?:Set-Content|Add-Content|Out-File|sc|ac)\b/i.test(seg) ||
+      /\b(?:WriteAllText|WriteAllLines|writeFileSync|appendFileSync|createWriteStream)\s*\(/i.test(seg) ||
+      /(?:^|[^0-9&])>>?\s*['"]?[^\s'"|;&>]+/.test(seg)
+    if (hasShellWriteSignal) {
+      if (recordDecision(evaluateProjectShellWrite(seg, currentDir))) return pendingDecision
+    }
+
     let tokens = tokenize(seg)
     while (tokens.length > 0 && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[0]) || tokens[0] === '&')) {
       tokens.shift()
